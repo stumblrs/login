@@ -1,0 +1,38 @@
+// Prisma owns the tables in the `public` schema.
+// Supabase owns the `auth` schema, so it is intentionally NOT modelled here.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+/// One row per Supabase auth user. `id` equals auth.users.id.
+/// Rows are created automatically by the trigger in supabase/setup.sql.
+model Profile {
+  id            String   @id @db.Uuid
+  walletAddress String?  @unique @map("wallet_address")
+  chain         String?
+  username      String?  @unique
+  avatarUrl     String?  @map("avatar_url")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  notes         Note[]
+
+  @@map("profiles")
+}
+
+/// Example user-owned data, protected by Row Level Security.
+model Note {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId   String   @map("owner_id") @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  owner     Profile  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+  @@map("notes")
+}

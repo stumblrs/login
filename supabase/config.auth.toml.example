@@ -1,0 +1,23 @@
+# Only needed if you manage Supabase with the CLI (supabase/config.toml).
+# Merge these keys into your config.toml. Dashboard equivalents are in README.md.
+
+[auth]
+enable_signup = true              # wallets sign up through this
+enable_anonymous_sign_ins = false # NO guest users
+enable_manual_linking = false     # nobody can attach email / social identities
+
+[auth.email]
+enable_signup = false
+
+[auth.sms]
+enable_signup = false
+
+[auth.web3.ethereum]
+enabled = true
+
+[auth.web3.solana]
+enabled = false
+
+[auth.rate_limit]
+# Web3 logins per 5 minutes per IP address
+web3 = 30
